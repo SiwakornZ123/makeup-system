@@ -1,0 +1,71 @@
+<%- include('../layout', { body: `
+  <div class="card">
+    <h2>แบบฟอร์มขอแลกชั่วโมงสอน / จัดสอนแทน / สอนชดเชย</h2>
+    <form method="POST" action="/lecturer/requests">
+      <div class="grid-2">
+        <div>
+          <label>ภาคการศึกษา (พิมพ์เลขเองได้ เช่น 1 หรือ 1/2569)</label>
+          <input
+            type="text"
+            name="semester_input"
+            list="semester-list"
+            placeholder="เช่น 1/2569"
+            value="${semesters[0]?.name || ''}"
+            required
+          />
+          <datalist id="semester-list">
+            ${semesters.map(sm => `<option value="${sm.name}">${sm.name}</option>`).join('')}
+          </datalist>
+        </div>
+        <div>
+          <label>วันที่ยื่นเอกสาร</label>
+          <input type="date" name="request_date" value="${new Date().toISOString().slice(0,10)}" />
+        </div>
+        <div>
+          <label>ระดับชั้น</label>
+          <select name="level">
+            <option value="bachelor_regular">ปริญญาตรี ภาคปกติ</option>
+            <option value="bachelor_special">ปริญญาตรี ภาคสมทบ</option>
+            <option value="pvc">ปวช.</option>
+            <option value="pvs">ปวส.</option>
+          </select>
+        </div>
+        <div>
+          <label>ประเภท</label>
+          <select name="request_type">
+            <option value="exchange_official">แลกชั่วโมงสอน/สอนชดเชย (ไปราชการ)</option>
+            <option value="substitute">จัดสอนแทน</option>
+            <option value="special_reason">เหตุจำเป็น (ภาคสมทบ)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div><label>เรื่อง (ไปราชการ)</label><input name="official_topic" /></div>
+        <div><label>สถานที่</label><input name="official_location" /></div>
+        <div><label>จำนวนวัน</label><input type="number" name="official_days" value="1" /></div>
+        <div><label>ผู้สอนแทน/ชดเชย</label><input name="replacement_lecturer_name" /></div>
+      </div>
+
+      <h3>ข้อมูลคาบสอนเดิม</h3>
+      <div class="grid-2">
+        <div><label>Sec.</label><input name="sec_code" value="${prefill?.sec_code || ''}" required /></div>
+        <div><label>ห้องเรียน</label><input name="room_code" value="${prefill?.rooms?.room_code || ''}" required /></div>
+        <div><label>เวลาสอน</label><input name="time_range" value="${prefill ? `${prefill.start_time}-${prefill.end_time}` : ''}" required /></div>
+        <div><label>จำนวน ชม.</label><input type="number" name="hours" value="${prefill?.hours_per_session || 4}" required /></div>
+      </div>
+      <label>ชื่อวิชา</label>
+      <input name="course_name" value="${prefill?.courses?.name_en || ''}" required />
+
+      <h3>ข้อมูลวันเวลาที่จะสอนชดเชย/แลก</h3>
+      <div class="grid-2">
+        <div><label>วัน/เดือน/ปี</label><input type="date" name="exchange_date" /></div>
+        <div><label>เวลาสอน</label><input name="exchange_time_range" placeholder="08.00-12.00" /></div>
+        <div><label>จำนวน ชม.</label><input type="number" name="exchange_hours" value="4" /></div>
+        <div><label>ห้องเรียน</label><input name="exchange_room_code" placeholder="8206" /></div>
+      </div>
+
+      <button class="btn btn-gold" type="submit" style="margin-top:14px;">บันทึกและไปหน้า Export PDF</button>
+    </form>
+  </div>
+` }) %>

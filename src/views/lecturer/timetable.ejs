@@ -1,0 +1,23 @@
+<% const days = {1:'จันทร์',2:'อังคาร',3:'พุธ',4:'พฤหัสบดี',5:'ศุกร์',6:'เสาร์',7:'อาทิตย์'}; %>
+<%- include('../layout', { body: `
+  <div class="card">
+    <h2>ตารางสอนรายสัปดาห์ของอาจารย์</h2>
+    <table>
+      <thead>
+        <tr><th>วัน</th><th>เวลา</th><th>Sec.</th><th>รายวิชา</th><th>ห้อง</th><th>จัดการ</th></tr>
+      </thead>
+      <tbody>
+        ${sections.map(s => `
+          <tr>
+            <td>${days[s.day_of_week] || s.day_of_week}</td>
+            <td>${s.start_time} - ${s.end_time} (${s.hours_per_session} ชม.)</td>
+            <td>${s.sec_code}</td>
+            <td>${s.courses?.code || ''} ${s.courses?.name_en || ''}</td>
+            <td>${s.rooms?.room_code || '-'}</td>
+            <td><a class="btn btn-gold" href="/lecturer/requests/new?section_id=${s.id}">ขอสอนชดเชย</a></td>
+          </tr>
+        `).join('') || '<tr><td colspan="6">ยังไม่มีตารางสอน</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+` }) %>

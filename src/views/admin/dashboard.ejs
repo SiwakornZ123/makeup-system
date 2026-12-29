@@ -1,0 +1,67 @@
+<%- include('../layout', { body: `
+  <div class="card">
+    <h2>รายงานผู้ขอสอนชดเชย (แยกตามภาคการศึกษา)</h2>
+    <form method="GET" action="/admin" style="display:flex;gap:8px;align-items:center;">
+      <select name="semester_id" style="max-width:260px;margin:0;">
+        <option value="">ทุกภาคการศึกษา</option>
+        ${semesters.map(s => `<option value="${s.id}" ${selectedSemester===s.id?'selected':''}>${s.name}</option>`).join('')}
+      </select>
+      <button class="btn" type="submit">กรองรายงาน</button>
+    </form>
+    <table style="margin-top:12px;">
+      <thead><tr><th>ภาค</th><th>อาจารย์</th><th>วันที่ยื่น</th><th>วิชา / Sec.</th><th>PDF</th></tr></thead>
+      <tbody>
+        ${requests.map(r => `
+          <tr>
+            <td>${r.semesters?.name || '-'}</td>
+            <td>${r.profiles?.full_name || '-'}</td>
+            <td>${r.request_date}</td>
+            <td>${r.makeup_request_items?.[0]?.course_name_snapshot || '-'} (${r.makeup_request_items?.[0]?.sec_code_snapshot || '-'})</td>
+            <td><a class="btn" href="/lecturer/requests/${r.id}/print">ดูใบ</a></td>
+          </tr>
+        `).join('') || '<tr><td colspan="5">ไม่มีข้อมูล</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>เพิ่มรายวิชา</h3>
+      <form method="POST" action="/admin/courses">
+        <input name="code" placeholder="รหัสวิชา เช่น 2673181" required />
+        <input name="name_en" placeholder="ชื่อวิชาภาษาอังกฤษ" required />
+        <input name="name_th" placeholder="ชื่อวิชาภาษาไทย" />
+        <input type="number" name="default_hours" value="4" />
+        <button class="btn btn-gold" type="submit">บันทึกวิชา</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>เพิ่มห้องเรียน</h3>
+      <form method="POST" action="/admin/rooms">
+        <input name="room_code" placeholder="รหัสห้อง เช่น 8203" required />
+        <input name="building" placeholder="อาคาร" />
+        <input type="number" name="capacity" value="40" />
+        <button class="btn btn-gold" type="submit">บันทึกห้อง</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>เพิ่มห้องนักศึกษา (Sec.)</h3>
+    <form method="POST" action="/admin/sections" class="grid-2">
+      <select name="semester_id">${semesters.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+      <select name="course_id">${courses.map(c=>`<option value="${c.id}">${c.code} ${c.name_en}</option>`).join('')}</select>
+      <select name="room_id">${rooms.map(r=>`<option value="${r.id}">${r.room_code}</option>`).join('')}</select>
+      <select name="lecturer_id">${lecturers.map(l=>`<option value="${l.id}">${l.full_name}</option>`).join('')}</select>
+      <input name="sec_code" placeholder="Sec. เช่น 15D2541N" required />
+      <select name="day_of_week">
+        <option value="1">จันทร์</option><option value="2">อังคาร</option><option value="3">พุธ</option>
+        <option value="4">พฤหัสบดี</option><option value="5">ศุกร์</option><option value="6">เสาร์</option><option value="7">อาทิตย์</option>
+      </select>
+      <input name="start_time" placeholder="13:00" required />
+      <input name="end_time" placeholder="17:00" required />
+      <input type="number" name="hours_per_session" value="4" />
+      <button class="btn btn-gold" type="submit">บันทึก Sec.</button>
+    </form>
+  </div>
+` }) %>

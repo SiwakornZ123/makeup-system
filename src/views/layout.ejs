@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบขอสอนชดเชย | มทร.สุวรรณภูมิ</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <% if (typeof profile !== 'undefined' && profile) { %>
+  <header class="topbar">
+    <div class="brand">ระบบสอนชดเชย • กรมท่า–ทอง</div>
+    <nav class="nav">
+      <% if (profile.role === 'admin') { %>
+        <a href="/admin">จัดการระบบ & รายงาน</a>
+      <% } else { %>
+        <a href="/lecturer/timetable">ตารางสอนรายสัปดาห์</a>
+        <a href="/lecturer/requests">คำขอของฉัน</a>
+        <a href="/lecturer/requests/new">สร้างแบบฟอร์ม</a>
+      <% } %>
+      <form action="/logout" method="POST" style="display:inline;">
+        <button class="btn btn-gold" type="submit">ออกจากระบบ</button>
+      </form>
+    </nav>
+  </header>
+  <% } %>
+  <main class="container"><%- body %></main>
+</body>
+</html>

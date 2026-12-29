@@ -1,0 +1,291 @@
+<%
+  const items = request.makeup_request_items || [];
+  const item0 = items[0] || {};
+  const item1 = items[1] || {};
+  const thaiMonths = [
+    'มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+    'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'
+  ];
+  const thaiDays = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+  function formatThaiDate(dateStr) {
+    if (!dateStr) return { day: '........', month: '.............', year: '........' };
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return { day: dateStr, month: '', year: '' };
+    return {
+      day: String(d.getDate()),
+      month: thaiMonths[d.getMonth()],
+      year: String(d.getFullYear() + 543)
+    };
+  }
+
+  function formatExchangeDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return `${d.getDate()} ${thaiMonths[d.getMonth()].slice(0, 3)}. ${String(d.getFullYear() + 543).slice(-2)}`;
+  }
+
+  const reqDate = formatThaiDate(request.request_date);
+  const exDate0 = item0.exchange_date ? new Date(item0.exchange_date) : null;
+  const exDayName = exDate0 && !Number.isNaN(exDate0.getTime()) ? thaiDays[exDate0.getDay()] : '..............';
+  const exDayNum = exDate0 && !Number.isNaN(exDate0.getTime()) ? String(exDate0.getDate()) : '........';
+  const exMonth = exDate0 && !Number.isNaN(exDate0.getTime()) ? thaiMonths[exDate0.getMonth()] : '.............';
+  const exYear = exDate0 && !Number.isNaN(exDate0.getTime()) ? String(exDate0.getFullYear() + 543) : '........';
+
+  const fullName = `${request.profiles?.prefix || ''}${request.profiles?.full_name || ''}`.trim();
+  const isPvc = request.level === 'pvc';
+  const isPvs = request.level === 'pvs';
+  const isReg = request.level === 'bachelor_regular';
+  const isSpc = request.level === 'bachelor_special';
+
+  const isSub = request.request_type === 'substitute';
+  const isEx = request.request_type === 'exchange_official';
+  const isReason = request.request_type === 'special_reason';
+%>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>ใบขอสอนชดเชย</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    @page { size: A4 portrait; margin: 10mm 12mm; }
+    body { background: #eef1f5; color: #111827; font-family: "TH Sarabun New", "Sarabun", system-ui, sans-serif; }
+    .toolbar { max-width: 210mm; margin: 14px auto 8px; display: flex; gap: 8px; }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 24px;
+      background: #fff;
+      padding: 12mm 14mm;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      font-size: 13.5px;
+      line-height: 1.48;
+    }
+    .doc-header { text-align: center; font-weight: 700; margin-bottom: 6px; }
+    .doc-header .title { font-size: 16px; }
+    .doc-header .univ { font-size: 14.5px; }
+    .date-line { text-align: right; margin-bottom: 6px; }
+    .line-val {
+      display: inline-block;
+      border-bottom: 1px dotted #111827;
+      padding: 0 6px;
+      color: #1d4ed8;
+      font-weight: 600;
+      min-width: 56px;
+      text-align: center;
+    }
+    .row-line { margin: 4px 0; }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0; }
+    .chk { display: inline-flex; align-items: center; gap: 4px; }
+    .box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border: 1px solid #111827;
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 700;
+    }
+    .indent { padding-left: 24px; }
+    .sign-requester { width: 58%; margin-left: auto; text-align: center; margin-top: 8px; margin-bottom: 6px; }
+    .section-date { text-align: center; margin: 8px 0 4px; font-weight: 600; }
+
+    table.form-grid {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+    }
+    table.form-grid th,
+    table.form-grid td {
+      border: 1px solid #111827;
+      padding: 3px 4px;
+      text-align: center;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+    table.form-grid th { background: #fff; font-weight: 700; }
+    table.form-grid td.val { color: #1d4ed8; font-weight: 600; }
+    table.form-grid tbody tr { height: 24px; }
+
+    .approve-box { margin-top: 8px; font-size: 12.5px; }
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 6px 16px;
+      margin-top: 4px;
+      align-items: end;
+    }
+    .sign-right { text-align: center; }
+    .notes { margin-top: 8px; font-size: 11px; line-height: 1.35; }
+    .notes-title { font-weight: 700; float: left; margin-right: 6px; }
+    .notes ol { margin: 0; padding-left: 18px; }
+
+    @media print {
+      body { background: #fff; }
+      .no-print, .topbar, .toolbar { display: none !important; }
+      .sheet { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <button class="btn btn-gold" onclick="window.print()">Export PDF / สั่งพิมพ์</button>
+    <a class="btn" href="/lecturer/requests">กลับรายการ</a>
+  </div>
+
+  <div class="sheet">
+    <div class="doc-header">
+      <div class="title">เอกสารแลกชั่วโมงสอน/จัดสอนแทน/สอนชดเชย</div>
+      <div class="univ">มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ</div>
+    </div>
+
+    <div class="date-line">
+      วันที่ <span class="line-val"><%= reqDate.day %></span>
+      เดือน <span class="line-val"><%= reqDate.month %></span>
+      พ.ศ. <span class="line-val"><%= reqDate.year %></span>
+    </div>
+
+    <div class="row-line">เรียน รองคณบดีด้านวิชาการและวิจัย คณะบริหารธุรกิจและเทคโนโลยีสารสนเทศ</div>
+
+    <div class="row-line">
+      ข้าพเจ้า <span class="line-val" style="min-width:190px;"><%= fullName || '........................................' %></span>
+      มีความประสงค์ขออนุญาต
+    </div>
+
+    <div class="checks">
+      <span>ระดับ</span>
+      <span class="chk"><span class="box"><%= isPvc ? '✓' : '' %></span> ปวช.</span>
+      <span class="chk"><span class="box"><%= isPvs ? '✓' : '' %></span> ปวส.</span>
+      <span class="chk"><span class="box"><%= isReg ? '✓' : '' %></span> ปริญญาตรี ภาคปกติ</span>
+      <span class="chk"><span class="box"><%= isSpc ? '✓' : '' %></span> ปริญญาตรี ภาคสมทบ</span>
+    </div>
+
+    <div class="row-line">
+      <span class="chk"><span class="box"><%= isSub ? '✓' : '' %></span> จัดสอนแทนเนื่องจาก</span>
+      <span class="line-val" style="min-width:140px;"><%= isSub ? (request.reason_note || request.official_topic || '') : '' %></span>
+      ลาหยุดราชการจำนวน <span class="line-val" style="min-width:45px;"><%= isSub ? (request.leave_days || '') : '' %></span> วัน
+    </div>
+
+    <div class="row-line">
+      <span class="chk"><span class="box"><%= isEx ? '✓' : '' %></span> แลกชั่วโมงสอน/สอนชดเชย เนื่องจากไปราชการ/วันหยุด</span>
+    </div>
+    <div class="row-line indent">
+      เรื่อง <span class="line-val" style="min-width:210px;"><%= isEx ? (request.official_topic || '') : '' %></span> (แนบหลักฐาน)
+    </div>
+    <div class="row-line indent">
+      สถานที่ <span class="line-val" style="min-width:180px;"><%= isEx ? (request.official_location || '') : '' %></span>
+      จำนวน <span class="line-val" style="min-width:45px;"><%= isEx ? (request.official_days || '') : '' %></span> วัน
+    </div>
+
+    <div class="row-line">
+      <span class="chk"><span class="box"><%= isReason ? '✓' : '' %></span> เนื่องจากได้งดสอนเพราะมีเหตุจำเป็น ไม่สามารถแลกชั่วโมงสอนได้ตามที่กำหนด</span>
+    </div>
+    <div class="row-line indent">(ระบุเหตุจำเป็น) <span class="line-val" style="min-width:260px;"><%= isReason ? (request.reason_note || '') : '' %></span></div>
+
+    <div class="row-line">จึงเรียนมาเพื่อโปรดอนุญาต</div>
+
+    <div class="sign-requester">
+      <div>ลงชื่อ .................................................. ผู้ขอ</div>
+      <div>( <span class="line-val" style="min-width:180px;"><%= fullName || '........................................' %></span> )</div>
+    </div>
+
+    <div class="section-date">
+      รายละเอียด ระดับ
+      <span class="chk" style="margin-left:8px;"><span class="box"><%= isPvc ? '✓' : '' %></span> ปวช.</span>
+      <span class="chk" style="margin-left:6px;"><span class="box"><%= isPvs ? '✓' : '' %></span> ปวส.</span>
+      <span class="chk" style="margin-left:6px;"><span class="box"><%= isReg ? '✓' : '' %></span> ปริญญาตรี ภาคปกติ</span>
+      <span class="chk" style="margin-left:6px;"><span class="box"><%= isSpc ? '✓' : '' %></span> ปริญญาตรี ภาคสมทบ</span>
+    </div>
+
+    <div class="section-date">
+      วัน <span class="line-val"><%= exDayName %></span>
+      ที่ <span class="line-val"><%= exDayNum %></span>
+      เดือน <span class="line-val"><%= exMonth %></span>
+      พ.ศ. <span class="line-val"><%= exYear %></span>
+    </div>
+
+    <% for (let t = 0; t < 2; t++) { const rowItem = t === 0 ? item0 : item1; %>
+      <table class="form-grid">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:11%;">Sec.</th>
+            <th rowspan="2" style="width:7%;">ห้องเรียน</th>
+            <th rowspan="2" style="width:10%;">เวลาสอน</th>
+            <th rowspan="2" style="width:5%;">ชม.</th>
+            <th rowspan="2" style="width:19%;">ชื่อวิชา</th>
+            <th colspan="2" style="width:16%;">ผู้สอนแทน/ชดเชย</th>
+            <th colspan="4" style="width:32%;">ผู้ขอแลกจะสอน</th>
+          </tr>
+          <tr>
+            <th style="width:9%;">ชื่อ</th>
+            <th style="width:7%;">ลายเซ็น</th>
+            <th style="width:9%;">วัน/เดือน/ปี</th>
+            <th style="width:9%;">เวลาสอน</th>
+            <th style="width:5%;">ชม.</th>
+            <th style="width:9%;">ห้อง</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let r = 0; r < 3; r++) { const cur = r === 0 ? rowItem : null; %>
+            <tr>
+              <td class="val"><%= cur?.sec_code_snapshot || '' %></td>
+              <td class="val"><%= cur?.room_code_snapshot || '' %></td>
+              <td class="val"><%= cur?.time_range_snapshot || '' %></td>
+              <td class="val"><%= cur?.hours_snapshot || '' %></td>
+              <td class="val"><%= cur?.course_name_snapshot || '' %></td>
+              <td class="val"><%= cur?.replacement_lecturer_name || '' %></td>
+              <td></td>
+              <td class="val"><%= cur?.exchange_date ? formatExchangeDate(cur.exchange_date) : '' %></td>
+              <td class="val"><%= cur?.exchange_time_range || '' %></td>
+              <td class="val"><%= cur?.exchange_hours || '' %></td>
+              <td class="val"><%= cur?.exchange_room_code || '' %></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+      <% if (t === 0) { %>
+        <div class="section-date">
+          วัน ........................ เดือน ........................ พ.ศ. ................
+        </div>
+      <% } %>
+    <% } %>
+
+    <div class="approve-box">
+      <div><strong>เห็นสมควรอนุญาต</strong></div>
+      <div class="sign-grid">
+        <div>
+          ลงชื่อ .................................................. หัวหน้าสาขาวิชา
+          <span class="line-val" style="min-width:120px;"><%= request.department_name || '' %></span>
+        </div>
+        <div class="sign-right">....... / ....... / .......</div>
+
+        <div>
+          ลงชื่อ .................................................. รองคณบดี
+        </div>
+        <div class="sign-right">....... / ....... / .......</div>
+
+        <div style="text-align:center;">
+          ( .................................................. )
+        </div>
+        <div class="sign-right">....... / ....... / .......</div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="notes-title">หมายเหตุ</div>
+      <ol>
+        <li>การแลกชั่วโมงสอน/จัดสอนแทน/สอนชดเชย ต้องยื่นล่วงหน้าก่อนวันทำการสอน ห้ามทำการแลกชั่วโมงย้อนหลัง</li>
+        <li>หากมีการแลกชั่วโมงสอน/จัดสอนแทน/สอนชดเชย ควรได้รับการอนุญาตก่อนวันทำการสอน</li>
+        <li>กรณีมีการจัดสอนแทนต้องเป็นหัวหน้าสาขาวิชาเป็นผู้เขียนจัดสอนแทนเท่านั้น</li>
+        <li>กรณีไปราชการ หรือวันหยุดนักขัตฤกษ์ ต้องยื่นเอกสารล่วงหน้า</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>

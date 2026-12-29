@@ -1,0 +1,18 @@
+<%- include('../layout', { body: `
+  <div class="card">
+    <h2>รายการคำขอสอนชดเชยของฉัน</h2>
+    <table>
+      <thead><tr><th>วันที่ยื่น</th><th>ภาค</th><th>สถานะ</th><th>PDF</th></tr></thead>
+      <tbody>
+        ${requests.map(r => `
+          <tr>
+            <td>${r.request_date}</td>
+            <td>${r.semesters?.name || '-'}</td>
+            <td>${r.status}</td>
+            <td><a class="btn" href="/lecturer/requests/${r.id}/print">เปิดหน้าพิมพ์ / PDF</a></td>
+          </tr>
+        `).join('') || '<tr><td colspan="4">ยังไม่มีคำขอ</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+` }) %>
