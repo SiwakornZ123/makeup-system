@@ -1,13 +1,75 @@
-<%- include('layout', { body: `
-  <div class="card" style="max-width:420px;margin:60px auto;">
-    <h2>เข้าสู่ระบบ</h2>
-    ${error ? `<p style="color:#b91c1c;">${error}</p>` : ''}
-    <form method="POST" action="/login">
-      <label>อีเมล</label>
-      <input type="email" name="email" required />
-      <label>รหัสผ่าน</label>
-      <input type="password" name="password" required />
-      <button class="btn btn-gold" type="submit" style="width:100%;">เข้าสู่ระบบ</button>
-    </form>
-  </div>
-` }) %>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เข้าสู่ระบบ | ระบบจัดการสอนชดเชย</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/login.css" />
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-brand">
+      <div class="brand-badge">RMUTSB</div>
+      <p class="brand-kicker">MAKEUP CLASS PORTAL</p>
+      <h1 class="brand-title">ระบบจัดการสอนชดเชย</h1>
+      <p class="brand-desc">
+        บริหารตารางสอน ยื่นคำขอสอนชดเชย และติดตามสถานะการอนุมัติสำหรับผู้ดูแลระบบและอาจารย์ผู้สอน
+      </p>
+
+      <div class="role-pills">
+        <span>ผู้ดูแลระบบ (Admin)</span>
+        <span>อาจารย์ผู้สอน (Lecturer)</span>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="card-head">
+        <h2>เข้าสู่ระบบ</h2>
+        <p>กรอกอีเมลและรหัสผ่านบัญชีของคุณ</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="/login" method="POST" class="auth-form">
+        <div class="field">
+          <label for="email">อีเมล</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="admin@rmutsb.local"
+            required
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">รหัสผ่าน</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit" class="btn-submit">เข้าสู่ระบบ</button>
+      </form>
+
+      <div class="auth-foot">
+        <div class="demo-box">
+          <div><strong>Admin:</strong> admin@rmutsb.local</div>
+          <div><strong>Lecturer:</strong> บัญชีอาจารย์ที่ลงทะเบียนไว้</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
